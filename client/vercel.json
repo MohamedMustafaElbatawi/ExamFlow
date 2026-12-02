@@ -6,6 +6,10 @@
       "dest": "https://exam-flow-back.vercel.app/$1"
     },
     {
+      "src": "/assets/(.*)",
+      "dest": "/assets/$1"
+    },
+    {
       "src": "/(.*)",
       "dest": "/index.html"
     }
