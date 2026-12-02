@@ -8,10 +8,35 @@ const errorHandler = require('./src/middlewares/errorHandler');
 const app = express();
 
 // Middleware
-app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
-  credentials: true,
-}));
+// Explicit CORS origin allowlist — no wildcard (credentials are enabled).
+const defaultAllowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://exam-flow-lyart.vercel.app',
+];
+
+const configuredOrigin = process.env.CLIENT_URL;
+const allowedOrigins = configuredOrigin
+  ? [...new Set([...defaultAllowedOrigins, configuredOrigin])]
+  : [...defaultAllowedOrigins];
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow same-origin / non-browser requests (no Origin header)
+      if (!origin) {
+        return callback(null, true);
+      }
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Not allowed by CORS: ${origin}`));
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -32,7 +57,8 @@ app.use('/api', (req, res, next) => {
   if (process.env.NODE_ENV === 'production') {
     if (!process.env.MONGODB_URI) missing.push('MONGODB_URI');
     if (!process.env.JWT_SECRET) missing.push('JWT_SECRET');
-    if (!process.env.CLIENT_URL) missing.push('CLIENT_URL');
+    // CLIENT_URL is no longer required for CORS: the explicit allowlist in
+    // server.js covers localhost and the production frontend origin.
   }
 
   if (missing.length) {
