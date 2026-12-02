@@ -1,0 +1,2 @@
+isConfigured: true
+ok

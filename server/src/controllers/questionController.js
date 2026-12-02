@@ -1,6 +1,13 @@
 const Question = require('../models/Question');
 const Exam = require('../models/Exam');
 const ActivityLog = require('../models/ActivityLog');
+const {
+  uploadToCloudinary,
+  cloudinaryReady,
+  isPersistentStorageConfigured,
+  storageNotConfiguredError,
+} = require('../middlewares/uploadMiddleware');
+const isProduction = process.env.NODE_ENV === 'production';
 
 // Generate unique question code helper
 const generateQuestionCode = async (category = 'PMP') => {
@@ -447,7 +454,7 @@ const deleteQuestion = async (req, res, next) => {
 // @desc    Upload image for a question
 // @route   POST /api/questions/upload-image
 // @access  Private (Instructor only)
-const uploadQuestionImageHandler = (req, res) => {
+const uploadQuestionImageHandler = async (req, res, next) => {
   if (!req.file) {
     return res.status(400).json({
       success: false,
@@ -455,7 +462,22 @@ const uploadQuestionImageHandler = (req, res) => {
     });
   }
 
-  const imageUrl = `/uploads/questions/${req.file.filename}`;
+  let imageUrl;
+  if (isProduction && cloudinaryReady) {
+    // Production: stream directly to Cloudinary, never to the local fs.
+    try {
+      imageUrl = await uploadToCloudinary(req.file.buffer, req.file.originalname);
+    } catch (error) {
+      return next(error);
+    }
+  } else {
+    // Development / self-hosted: local disk storage.
+    if (!isPersistentStorageConfigured()) {
+      return next(storageNotConfiguredError());
+    }
+    imageUrl = `/uploads/questions/${req.file.filename}`;
+  }
+
   res.status(200).json({
     success: true,
     message: 'Image uploaded successfully',

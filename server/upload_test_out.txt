@@ -1,0 +1,11 @@
+BEGIN upload tests
+◇ injected env (5) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+PASS: Express app imports without crashing
+PASS: /api/health returns 200 healthy without uploads directory
+PASS: Development mode reports persistent storage configured
+PASS: Local dev storage instance created successfully
+PASS: Local image upload writes to disk and returns image URL
+PASS: Production mode without UPLOAD_STORAGE_TYPE reports storage not configured
+PASS: Production upload without provider returns clear 503 instead of crashing
+
+=== ALL UPLOAD TESTS PASSED (7) ===
