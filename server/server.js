@@ -21,7 +21,9 @@ app.get('/api/health', (req, res) => {
     status: 'healthy',
     timestamp: new Date().toISOString(),
     service: 'ExamFlow API Server',
-    environment: process.env.NODE_ENV || 'development',
+    environment:
+      process.env.NODE_ENV ||
+      (process.env.VERCEL_ENV === 'production' ? 'production' : 'development'),
   });
 });
 
@@ -62,7 +64,10 @@ app.use(errorHandler);
 if (require.main === module) {
   const PORT = process.env.PORT || 5000;
   app.listen(PORT, () => {
-    console.log(`[ExamFlow API] Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+    console.log(
+      `[ExamFlow API] Server running in ${process.env.NODE_ENV ||
+        (process.env.VERCEL_ENV === 'production' ? 'production' : 'development')} mode on port ${PORT}`
+    );
   });
 }
 
