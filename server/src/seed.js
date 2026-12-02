@@ -8,8 +8,8 @@ const seedUsers = async () => {
     await mongoose.connect(mongoUri);
     console.log('[Seed] Connected to MongoDB at', mongoUri);
 
-    // Check if instructor exists
-    const existingInstructor = await User.findOne({ role: 'instructor' });
+    // Check if the demo instructor account already exists (idempotent, by email)
+    const existingInstructor = await User.findOne({ email: 'instructor@examflow.com' });
     if (!existingInstructor) {
       const instructor = await User.create({
         name: 'Super Instructor',
