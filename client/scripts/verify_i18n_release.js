@@ -3,7 +3,7 @@ const assert = require('assert');
 
 // 1. Test Formatters
 console.log('=== Test Suite 1: Formatters (Dates, Times, Numbers, Percentages) ===');
-const { formatDate, formatDateTime, formatNumber, formatPercentage } = require('../client/src/utils/formatters.js');
+const { formatDate, formatDateTime, formatNumber, formatPercentage } = require('../src/utils/formatters.js');
 
 const sampleDate = new Date('2026-11-22T10:30:00Z');
 
@@ -56,7 +56,7 @@ const getActiveUserId = () => {
       const u = JSON.parse(savedUser);
       return u._id || u.id || null;
     }
-  } catch (e) {}
+  } catch (e) { }
   return null;
 };
 
